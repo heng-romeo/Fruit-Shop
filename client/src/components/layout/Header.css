@@ -1,0 +1,369 @@
+/* ========================================
+   FRUITZ - FLOATING GLASS HEADER
+======================================== */
+
+.site-header {
+  position: fixed;
+  top: 15px;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  padding: 0 30px;
+  margin: 0;
+  background: transparent;
+}
+
+.site-header .container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ========================================
+   HEADER GLASS
+======================================== */
+
+.header-inner {
+  width: 100%;
+  min-height: 68px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+
+  padding: 0 30px;
+
+  background: rgba(255, 255, 255, 0.55);
+
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50px;
+
+  box-shadow:
+    0 8px 30px rgba(30, 60, 30, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* ========================================
+   LOGO
+======================================== */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+
+  font-family: "Outfit", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+
+  color: #173d25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-dot {
+  color: #55a52d;
+}
+
+/* ========================================
+   DESKTOP NAVIGATION
+======================================== */
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.header-nav a {
+  color: #25452d;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.header-nav a:hover {
+  color: #55a52d;
+}
+
+/* ========================================
+   HEADER ACTIONS
+======================================== */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Search Button */
+
+.search-button {
+  width: 150px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  padding: 0 12px;
+
+  color: #244b2d;
+  background: rgba(255, 255, 255, 0.12);
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 25px;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.search-button:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Cart Button */
+
+.cart-button {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px;
+
+  color: #244b2d;
+  background: transparent;
+  border: none;
+
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cart-button:hover {
+  color: #55a52d;
+}
+
+/* Cart Counter */
+
+.cart-count {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+
+  width: 17px;
+  height: 17px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #a8d65e;
+  color: #173d25;
+
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ========================================
+   MOBILE MENU BUTTON
+======================================== */
+
+.mobile-menu {
+  display: none;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px;
+
+  color: #244b2d;
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+}
+
+/* ========================================
+   MOBILE NAVIGATION - WHITE GLASS BLUR
+======================================== */
+
+.mobile-nav {
+  display: none;
+  position: absolute;
+
+  top: calc(100% + 12px);
+  left: 0;
+  right: 0;
+
+  padding: 12px;
+
+  background: rgba(255, 255, 255, 0.55);
+
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+
+  box-shadow:
+    0 8px 30px rgba(30, 60, 30, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.mobile-nav.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Mobile Links */
+
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mobile-nav-links a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 14px 16px;
+
+  color: #244b2d;
+  font-size: 15px;
+  font-weight: 600;
+
+  border-radius: 12px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.mobile-nav-links a:hover {
+  background: rgba(232, 246, 224, 0.65);
+  color: #398b2b;
+}
+
+.mobile-nav-links svg {
+  color: #55a52d;
+}
+
+/* ========================================
+   BACKGROUND OVERLAY
+======================================== */
+
+.mobile-nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+
+  background: rgba(20, 40, 25, 0.04);
+
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* ========================================
+   TABLET & MOBILE
+======================================== */
+
+@media (max-width: 768px) {
+  .site-header {
+    top: 10px;
+    padding: 0 16px;
+  }
+
+  .header-inner {
+    min-height: 60px;
+    padding: 0 18px;
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 24px;
+  }
+
+  .header-nav {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 12px;
+  }
+
+  /* Hide Search Border on Mobile */
+
+  .search-button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    justify-content: center;
+
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .search-button:hover {
+    border: none;
+    background: transparent;
+  }
+
+  .mobile-menu {
+    display: flex;
+  }
+
+  .mobile-nav {
+    display: block;
+  }
+}
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 380px) {
+  .site-header {
+    padding: 0 12px;
+  }
+
+  .header-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+
+  .header-actions {
+    gap: 9px;
+  }
+
+  .search-button {
+    width: 32px;
+    height: 34px;
+  }
+}

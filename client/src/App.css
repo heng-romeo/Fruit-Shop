@@ -1,0 +1,43 @@
+/* =================================
+   FRUITZ - APP GLOBAL STYLES
+================================= */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* MAIN CONTENT */
+
+main {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* GLOBAL SECTION */
+
+.section {
+  width: 100%;
+  padding: 80px 0;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-description {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .section {
+    padding: 55px 0;
+  }
+}

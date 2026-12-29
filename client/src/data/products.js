@@ -1,0 +1,108 @@
+const products = [
+  {
+    id: 1,
+    name: "Fresh Red Apple",
+    category: "Apple",
+    price: 3.5,
+    originalPrice: 4.5,
+    emoji: "🍎",
+    unit: "1 kg",
+    stock: 25,
+    description:
+      "Enjoy our fresh and crispy red apples. Carefully selected for their sweet flavor, refreshing taste, and excellent quality.",
+    badge: "Best Seller",
+  },
+  {
+    id: 2,
+    name: "Fresh Orange",
+    category: "Orange",
+    price: 2.5,
+    originalPrice: 3.0,
+    emoji: "🍊",
+    unit: "1 kg",
+    stock: 30,
+    description:
+      "Fresh juicy oranges packed with refreshing citrus flavor. Perfect for healthy snacks and fresh juice.",
+    badge: "Fresh",
+  },
+  {
+    id: 3,
+    name: "Sweet Mango",
+    category: "Mango",
+    price: 4.0,
+    originalPrice: 5.0,
+    emoji: "🥭",
+    unit: "1 kg",
+    stock: 18,
+    description:
+      "Delicious sweet mangoes with a smooth texture and tropical flavor. A perfect choice for fruit lovers.",
+    badge: "Popular",
+  },
+  {
+    id: 4,
+    name: "Fresh Banana",
+    category: "Banana",
+    price: 2.0,
+    originalPrice: 2.5,
+    emoji: "🍌",
+    unit: "1 kg",
+    stock: 40,
+    description:
+      "Naturally sweet bananas with a soft texture. Great for breakfast, smoothies, and everyday snacks.",
+    badge: "Fresh",
+  },
+  {
+    id: 5,
+    name: "Green Grapes",
+    category: "Grapes",
+    price: 3.75,
+    originalPrice: 4.5,
+    emoji: "🍇",
+    unit: "1 kg",
+    stock: 20,
+    description:
+      "Crisp and juicy green grapes with a naturally sweet taste. Perfect for sharing with family.",
+    badge: "Fresh",
+  },
+  {
+    id: 6,
+    name: "Fresh Watermelon",
+    category: "Watermelon",
+    price: 5.0,
+    originalPrice: 6.0,
+    emoji: "🍉",
+    unit: "1 piece",
+    stock: 12,
+    description:
+      "Refreshing watermelon with juicy red flesh. A delicious fruit for warm days.",
+    badge: "Popular",
+  },
+  {
+    id: 7,
+    name: "Fresh Strawberry",
+    category: "Strawberry",
+    price: 4.5,
+    originalPrice: 5.5,
+    emoji: "🍓",
+    unit: "500 g",
+    stock: 15,
+    description:
+      "Sweet and refreshing strawberries with a beautiful color. Ideal for desserts and healthy snacks.",
+    badge: "Fresh",
+  },
+  {
+    id: 8,
+    name: "Fresh Pineapple",
+    category: "Pineapple",
+    price: 3.25,
+    originalPrice: 4.0,
+    emoji: "🍍",
+    unit: "1 piece",
+    stock: 22,
+    description:
+      "Tropical pineapple with a sweet and tangy flavor. Enjoy it fresh or add it to your favorite recipes.",
+    badge: "Fresh",
+  },
+];
+
+export default products;
