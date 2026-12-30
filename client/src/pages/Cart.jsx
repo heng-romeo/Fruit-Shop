@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import {
   ShoppingBag,
@@ -7,9 +6,7 @@ import {
   Minus,
   ArrowRight,
   ShoppingCart,
-  Truck,
   ShieldCheck,
-  Leaf,
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import "./Cart.css";
@@ -21,7 +18,7 @@ function Cart() {
 
   const totalItems = cartItems.reduce(
     (total, item) => total + Number(item.quantity || 0),
-    0
+    0,
   );
 
   if (cartItems.length === 0) {
@@ -30,7 +27,7 @@ function Cart() {
         <div className="cart-container">
           <div className="cart-empty">
             <div className="empty-cart-icon">
-              <ShoppingBag size={48} />
+              <ShoppingBag size={42} />
             </div>
 
             <span className="cart-eyebrow">YOUR SHOPPING BAG</span>
@@ -40,7 +37,7 @@ function Cart() {
             </p>
 
             <Link to="/shop" className="cart-primary-btn">
-              <ShoppingCart size={19} />
+              <ShoppingCart size={18} />
               Start Shopping
               <ArrowRight size={18} />
             </Link>
@@ -53,7 +50,6 @@ function Cart() {
   return (
     <section className="cart-page">
       <div className="cart-container">
-
         {/* PAGE HEADING */}
         <div className="cart-heading">
           <div>
@@ -70,19 +66,17 @@ function Cart() {
           </Link>
         </div>
 
-        {/* MAIN LAYOUT */}
+        {/* 70% PRODUCTS + 30% SUMMARY */}
         <div className="cart-layout">
-
-          {/* LEFT: PRODUCTS */}
+          {/* LEFT: CART PRODUCTS */}
           <div className="cart-products">
-
             <div className="cart-products-heading">
               <div>
-                <h2>Your Items</h2>
+                <h2>Your Items ({totalItems})</h2>
                 <span>{cartItems.length} different products</span>
               </div>
 
-              <ShoppingBag size={22} />
+              <ShoppingBag size={21} />
             </div>
 
             <div className="cart-items-list">
@@ -90,24 +84,18 @@ function Cart() {
                 const stock = Number(item.stock ?? 999);
                 const quantity = Number(item.quantity || 1);
                 const image = item.image_url || item.image;
+                const itemTotal = Number(item.price || 0) * quantity;
 
                 return (
                   <article className="cart-item" key={item.id}>
-
-                    {/* PRODUCT IMAGE */}
                     <div className="cart-product-image">
                       {image ? (
-                        <img
-                          src={image}
-                          alt={item.name}
-                          loading="lazy"
-                        />
+                        <img src={image} alt={item.name} loading="lazy" />
                       ) : (
-                        <ShoppingBag size={28} />
+                        <ShoppingBag size={25} />
                       )}
                     </div>
 
-                    {/* PRODUCT DETAILS */}
                     <div className="cart-product-details">
                       <span className="cart-product-category">
                         {item.category || "Fresh Fruits"}
@@ -120,91 +108,51 @@ function Cart() {
                       <span className="cart-product-unit">
                         {item.unit || "kg"}
                       </span>
+                    </div>
+
+                    <div className="cart-item-total">
+                      {formatPrice(itemTotal)}
+                    </div>
+
+                    <div className="cart-quantity">
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, quantity - 1)}
+                        disabled={quantity <= 1}
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus size={15} />
+                      </button>
+
+                      <span>{quantity}</span>
 
                       <button
                         type="button"
-                        className="cart-remove-btn"
-                        onClick={() => removeFromCart(item.id)}
+                        onClick={() => updateQuantity(item.id, quantity + 1)}
+                        disabled={quantity >= stock}
+                        aria-label="Increase quantity"
                       >
-                        <Trash2 size={16} />
-                        Remove
+                        <Plus size={15} />
                       </button>
                     </div>
 
-                    {/* PRICE + QUANTITY */}
-                    <div className="cart-item-actions">
-
-                      <div className="cart-item-total">
-                        {formatPrice(Number(item.price) * quantity)}
-                      </div>
-
-                      <div
-                        className="cart-quantity"
-                        aria-label={`Quantity for ${item.name}`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(item.id, quantity - 1)
-                          }
-                          disabled={quantity <= 1}
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus size={18} />
-                        </button>
-
-                        <span>{quantity}</span>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(item.id, quantity + 1)
-                          }
-                          disabled={quantity >= stock}
-                          aria-label="Increase quantity"
-                        >
-                          <Plus size={18} />
-                        </button>
-                      </div>
-
-                    </div>
+                    <button
+                      type="button"
+                      className="cart-remove-btn"
+                      onClick={() => removeFromCart(item.id)}
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <Trash2 size={17} />
+                    </button>
                   </article>
                 );
               })}
-            </div>
-
-            {/* DELIVERY BENEFITS */}
-            <div className="cart-benefits">
-              <div className="cart-benefit">
-                <Truck size={25} />
-                <div>
-                  <strong>Fast Delivery</strong>
-                  <span>Within 1–2 days</span>
-                </div>
-              </div>
-
-              <div className="cart-benefit">
-                <ShieldCheck size={25} />
-                <div>
-                  <strong>Safe & Quality</strong>
-                  <span>100% Guaranteed</span>
-                </div>
-              </div>
-
-              <div className="cart-benefit">
-                <Leaf size={25} />
-                <div>
-                  <strong>100% Fresh</strong>
-                  <span>From trusted farms</span>
-                </div>
-              </div>
             </div>
           </div>
 
           {/* RIGHT: STICKY ORDER SUMMARY */}
           <aside className="cart-summary-wrapper">
             <div className="cart-summary">
-
               <div className="cart-summary-heading">
                 <div>
                   <span>YOUR ORDER</span>
@@ -212,7 +160,7 @@ function Cart() {
                 </div>
 
                 <div className="cart-summary-icon">
-                  <ShoppingBag size={22} />
+                  <ShoppingBag size={20} />
                 </div>
               </div>
 
@@ -234,23 +182,17 @@ function Cart() {
               </div>
 
               <Link to="/checkout" className="checkout-btn">
+                <ShoppingBag size={17} />
                 Proceed to Checkout
-                <ArrowRight size={19} />
+                <ArrowRight size={18} />
               </Link>
 
               <div className="cart-secure-note">
-                <ShieldCheck size={16} />
+                <ShieldCheck size={15} />
                 Secure and easy checkout
               </div>
-
-              <div className="cart-summary-bottom">
-                <Leaf size={17} />
-                Fresh fruits, delivered with care.
-              </div>
-
             </div>
           </aside>
-
         </div>
       </div>
     </section>

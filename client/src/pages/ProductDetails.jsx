@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -17,16 +16,14 @@ import {
 import { useCart } from "../context/CartContext";
 import "./ProductDetails.css";
 
-const API_URL = "http://localhost:5001/api/products";
+const API_URL = "http://localhost:5000/api/products";
 
 function normalizeProduct(item) {
   return {
     ...item,
     id: Number(item.id),
     price: Number(item.price),
-    originalPrice: Number(
-      item.original_price ?? item.originalPrice ?? 0
-    ),
+    originalPrice: Number(item.original_price ?? item.originalPrice ?? 0),
     imageUrl: item.image_url || item.imageUrl || "",
     stock: Number(item.stock || 0),
     unit: item.unit || "kg",
@@ -62,9 +59,7 @@ function ProductDetails() {
 
         setProducts(items);
 
-        const selectedProduct = items.find(
-          (item) => item.id === Number(id)
-        );
+        const selectedProduct = items.find((item) => item.id === Number(id));
 
         if (!selectedProduct) {
           setProduct(null);
@@ -90,9 +85,7 @@ function ProductDetails() {
   }, [id]);
 
   const increaseQuantity = () => {
-    setQuantity((current) =>
-      Math.min(current + 1, product.stock)
-    );
+    setQuantity((current) => Math.min(current + 1, product.stock));
   };
 
   const decreaseQuantity = () => {
@@ -135,9 +128,8 @@ function ProductDetails() {
   const discount =
     product.originalPrice > product.price
       ? Math.round(
-          ((product.originalPrice - product.price) /
-            product.originalPrice) *
-            100
+          ((product.originalPrice - product.price) / product.originalPrice) *
+            100,
         )
       : 0;
 
@@ -147,7 +139,6 @@ function ProductDetails() {
 
   return (
     <div className="product-details-page">
-
       {/* Breadcrumb */}
       <div className="product-breadcrumb container">
         <Link to="/">Home</Link>
@@ -159,29 +150,20 @@ function ProductDetails() {
 
       {/* Main Product Section */}
       <section className="product-details-section container">
-
         {/* Product Gallery */}
         <div className="product-gallery">
           <div className="product-main-image">
-
             {product.badge && (
-              <span className="product-badge">
-                {product.badge}
-              </span>
+              <span className="product-badge">{product.badge}</span>
             )}
 
             <button
               type="button"
-              className={`favorite-button ${
-                favorite ? "active" : ""
-              }`}
+              className={`favorite-button ${favorite ? "active" : ""}`}
               onClick={() => setFavorite((current) => !current)}
               aria-label="Toggle favorite"
             >
-              <Heart
-                size={23}
-                fill={favorite ? "currentColor" : "none"}
-              />
+              <Heart size={23} fill={favorite ? "currentColor" : "none"} />
             </button>
 
             <div className="product-image-wrapper">
@@ -202,16 +184,12 @@ function ProductDetails() {
               <Leaf size={19} />
               <span>Fresh & Organic</span>
             </div>
-
           </div>
         </div>
 
         {/* Product Information */}
         <div className="product-information">
-
-          <span className="product-category">
-            {product.category}
-          </span>
+          <span className="product-category">{product.category}</span>
 
           <h1>{product.name}</h1>
 
@@ -221,20 +199,14 @@ function ProductDetails() {
 
             {product.originalPrice > product.price && (
               <>
-                <del>
-                  ${product.originalPrice.toFixed(2)}
-                </del>
+                <del>${product.originalPrice.toFixed(2)}</del>
 
-                <span className="product-discount">
-                  {discount}% OFF
-                </span>
+                <span className="product-discount">{discount}% OFF</span>
               </>
             )}
           </div>
 
-          <span className="product-unit">
-            Price per {product.unit}
-          </span>
+          <span className="product-unit">Price per {product.unit}</span>
 
           <p className="product-description">
             {product.description ||
@@ -292,9 +264,7 @@ function ProductDetails() {
           {/* Add To Cart */}
           <button
             type="button"
-            className={`add-to-cart-button ${
-              added ? "added" : ""
-            }`}
+            className={`add-to-cart-button ${added ? "added" : ""}`}
             disabled={product.stock <= 0}
             onClick={handleAddToCart}
           >
@@ -313,7 +283,6 @@ function ProductDetails() {
 
           {/* Benefits */}
           <div className="product-benefits">
-
             <div className="benefit-item">
               <Truck size={27} />
 
@@ -340,7 +309,6 @@ function ProductDetails() {
                 <span>From trusted farms</span>
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -348,7 +316,6 @@ function ProductDetails() {
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <section className="related-products-section container">
-
           <div className="related-products-heading">
             <div>
               <span>YOU MAY ALSO LIKE</span>
@@ -368,36 +335,25 @@ function ProductDetails() {
                 key={item.id}
               >
                 <div className="related-product-image">
-
                   {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                    />
+                    <img src={item.imageUrl} alt={item.name} />
                   ) : (
                     <span>{item.emoji || "🍎"}</span>
                   )}
 
                   {item.badge && (
-                    <span className="related-product-badge">
-                      {item.badge}
-                    </span>
+                    <span className="related-product-badge">{item.badge}</span>
                   )}
-
                 </div>
 
                 <div className="related-product-info">
                   <h3>{item.name}</h3>
 
                   <div className="related-product-price">
-                    <strong>
-                      ${item.price.toFixed(2)}
-                    </strong>
+                    <strong>${item.price.toFixed(2)}</strong>
 
                     {item.originalPrice > item.price && (
-                      <del>
-                        ${item.originalPrice.toFixed(2)}
-                      </del>
+                      <del>${item.originalPrice.toFixed(2)}</del>
                     )}
                   </div>
                 </div>
