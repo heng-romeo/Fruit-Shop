@@ -1,17 +1,27 @@
+
 require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
 const pool = require("./config/db");
 
+// Routes
+const uploadRoutes = require("./routes/uploadRoutes");
+const productRoutes = require("./routes/productRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
+
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
-const productRoutes = require("./routes/productRoutes");
 
+// API Routes
+app.use("/api/upload", uploadRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/categories", categoryRoutes);
 
+// Home Route
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -19,6 +29,7 @@ app.get("/", (req, res) => {
   });
 });
 
+// Database Health Check
 app.get("/api/health", async (req, res) => {
   try {
     const result = await pool.query("SELECT NOW() AS current_time");
@@ -39,6 +50,15 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found.",
+  });
+});
+
+// Start Server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

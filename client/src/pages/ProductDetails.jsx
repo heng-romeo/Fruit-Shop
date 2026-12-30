@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ShoppingCart,
@@ -13,26 +14,114 @@ import {
   Check,
 } from "lucide-react";
 
-import products from "../data/products";
 import { useCart } from "../context/CartContext";
 import "./ProductDetails.css";
 
+const API_URL = "http://localhost:5001/api/products";
+
+function normalizeProduct(item) {
+  return {
+    ...item,
+    id: Number(item.id),
+    price: Number(item.price),
+    originalPrice: Number(
+      item.original_price ?? item.originalPrice ?? 0
+    ),
+    imageUrl: item.image_url || item.imageUrl || "",
+    stock: Number(item.stock || 0),
+    unit: item.unit || "kg",
+  };
+}
+
 function ProductDetails() {
   const { id } = useParams();
-
-  const product = products.find((item) => item.id === Number(id));
-
   const { addToCart } = useCart();
 
+  const [product, setProduct] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [favorite, setFavorite] = useState(false);
   const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error("Failed to load products.");
+        }
+
+        const data = await response.json();
+        const items = (data.products || []).map(normalizeProduct);
+
+        setProducts(items);
+
+        const selectedProduct = items.find(
+          (item) => item.id === Number(id)
+        );
+
+        if (!selectedProduct) {
+          setProduct(null);
+          setError("Product not found.");
+          return;
+        }
+
+        setProduct(selectedProduct);
+      } catch (err) {
+        setError(err.message || "Unable to load product.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [id]);
+
+  useEffect(() => {
+    setQuantity(1);
+    setAdded(false);
+    setFavorite(false);
+  }, [id]);
+
+  const increaseQuantity = () => {
+    setQuantity((current) =>
+      Math.min(current + 1, product.stock)
+    );
+  };
+
+  const decreaseQuantity = () => {
+    setQuantity((current) => Math.max(1, current - 1));
+  };
+
+  const handleAddToCart = () => {
+    if (!product || product.stock <= 0) return;
+
+    addToCart(product, quantity);
+    setAdded(true);
+
+    window.setTimeout(() => setAdded(false), 1500);
+  };
+
+  if (loading) {
+    return (
+      <div className="product-details-loading">
+        <div className="product-loader" />
+        <p>Loading product...</p>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
       <section className="product-not-found">
         <h1>Product Not Found</h1>
-        <p>Sorry, we couldn't find this product.</p>
+        <p>{error || "Sorry, we couldn't find this product."}</p>
 
         <Link to="/shop" className="back-shop-button">
           Back to Shop
@@ -41,24 +130,16 @@ function ProductDetails() {
     );
   }
 
-  const increaseQuantity = () => {
-    setQuantity((current) => Math.min(current + 1, product.stock));
-  };
-
-  const decreaseQuantity = () => {
-    setQuantity((current) => Math.max(1, current - 1));
-  };
-
   const totalPrice = product.price * quantity;
 
-  const handleAddToCart = () => {
-    addToCart(product, quantity);
-    setAdded(true);
-
-    window.setTimeout(() => {
-      setAdded(false);
-    }, 1500);
-  };
+  const discount =
+    product.originalPrice > product.price
+      ? Math.round(
+          ((product.originalPrice - product.price) /
+            product.originalPrice) *
+            100
+        )
+      : 0;
 
   const relatedProducts = products
     .filter((item) => item.id !== product.id)
@@ -66,6 +147,7 @@ function ProductDetails() {
 
   return (
     <div className="product-details-page">
+
       {/* Breadcrumb */}
       <div className="product-breadcrumb container">
         <Link to="/">Home</Link>
@@ -75,49 +157,97 @@ function ProductDetails() {
         <span>{product.name}</span>
       </div>
 
-      {/* Product Details */}
+      {/* Main Product Section */}
       <section className="product-details-section container">
-        {/* Product Image */}
+
+        {/* Product Gallery */}
         <div className="product-gallery">
           <div className="product-main-image">
-            <span className="product-badge">{product.badge}</span>
+
+            {product.badge && (
+              <span className="product-badge">
+                {product.badge}
+              </span>
+            )}
 
             <button
               type="button"
-              className={`favorite-button ${favorite ? "active" : ""}`}
-              onClick={() => setFavorite(!favorite)}
+              className={`favorite-button ${
+                favorite ? "active" : ""
+              }`}
+              onClick={() => setFavorite((current) => !current)}
               aria-label="Toggle favorite"
             >
-              <Heart size={21} fill={favorite ? "currentColor" : "none"} />
+              <Heart
+                size={23}
+                fill={favorite ? "currentColor" : "none"}
+              />
             </button>
 
-            <div className="product-emoji">{product.emoji}</div>
+            <div className="product-image-wrapper">
+              {product.imageUrl ? (
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="product-main-photo"
+                />
+              ) : (
+                <div className="product-main-emoji">
+                  {product.emoji || "🍎"}
+                </div>
+              )}
+            </div>
 
-            <span className="product-image-caption">Fresh & Organic</span>
+            <div className="product-image-caption">
+              <Leaf size={19} />
+              <span>Fresh & Organic</span>
+            </div>
+
           </div>
         </div>
 
         {/* Product Information */}
         <div className="product-information">
-          <span className="product-category">{product.category}</span>
+
+          <span className="product-category">
+            {product.category}
+          </span>
 
           <h1>{product.name}</h1>
 
+          {/* Price */}
           <div className="product-price-row">
             <strong>${product.price.toFixed(2)}</strong>
 
             {product.originalPrice > product.price && (
-              <del>${product.originalPrice.toFixed(2)}</del>
+              <>
+                <del>
+                  ${product.originalPrice.toFixed(2)}
+                </del>
+
+                <span className="product-discount">
+                  {discount}% OFF
+                </span>
+              </>
             )}
           </div>
 
-          <span className="product-unit">Price per {product.unit}</span>
+          <span className="product-unit">
+            Price per {product.unit}
+          </span>
 
-          <p className="product-description">{product.description}</p>
+          <p className="product-description">
+            {product.description ||
+              `Enjoy our fresh and delicious ${product.name}. Carefully selected for excellent quality and taste.`}
+          </p>
 
           {/* Stock */}
-          <div className="product-stock">
-            <CheckCircle size={18} />
+          <div
+            className={`product-stock ${
+              product.stock <= 0 ? "out-of-stock" : ""
+            }`}
+          >
+            <CheckCircle size={21} />
 
             <span>
               {product.stock > 0
@@ -137,7 +267,7 @@ function ProductDetails() {
                 disabled={quantity <= 1}
                 aria-label="Decrease quantity"
               >
-                <Minus size={17} />
+                <Minus size={18} />
               </button>
 
               <span>{quantity}</span>
@@ -148,90 +278,134 @@ function ProductDetails() {
                 disabled={quantity >= product.stock}
                 aria-label="Increase quantity"
               >
-                <Plus size={17} />
+                <Plus size={18} />
               </button>
             </div>
           </div>
 
-          {/* Total */}
+          {/* Total Price */}
           <div className="product-total">
             <span>Total Price</span>
-
             <strong>${totalPrice.toFixed(2)}</strong>
           </div>
 
-          {/* Add to Cart */}
+          {/* Add To Cart */}
           <button
             type="button"
-            className={`add-to-cart-button ${added ? "added" : ""}`}
-            disabled={product.stock === 0}
+            className={`add-to-cart-button ${
+              added ? "added" : ""
+            }`}
+            disabled={product.stock <= 0}
             onClick={handleAddToCart}
           >
             {added ? (
               <>
-                <Check size={20} />
+                <Check size={21} />
                 Added to Cart
               </>
             ) : (
               <>
-                <ShoppingCart size={20} />
+                <ShoppingCart size={21} />
                 Add to Cart
               </>
             )}
           </button>
 
-          {/* Delivery Information */}
+          {/* Benefits */}
           <div className="product-benefits">
-            <div>
-              <Truck size={20} />
-              <span>Fast Delivery</span>
+
+            <div className="benefit-item">
+              <Truck size={27} />
+
+              <div>
+                <strong>Fast Delivery</strong>
+                <span>Within 1–2 days</span>
+              </div>
             </div>
 
-            <div>
-              <ShieldCheck size={20} />
-              <span>Safe & Quality</span>
+            <div className="benefit-item">
+              <ShieldCheck size={27} />
+
+              <div>
+                <strong>Safe & Quality</strong>
+                <span>100% Guaranteed</span>
+              </div>
             </div>
 
-            <div>
-              <Leaf size={20} />
-              <span>100% Fresh</span>
+            <div className="benefit-item">
+              <Leaf size={27} />
+
+              <div>
+                <strong>100% Fresh</strong>
+                <span>From trusted farms</span>
+              </div>
             </div>
+
           </div>
         </div>
       </section>
 
       {/* Related Products */}
-      <section className="related-products-section container">
-        <div className="related-products-heading">
-          <div>
-            <span>YOU MAY ALSO LIKE</span>
-            <h2>Related Products</h2>
+      {relatedProducts.length > 0 && (
+        <section className="related-products-section container">
+
+          <div className="related-products-heading">
+            <div>
+              <span>YOU MAY ALSO LIKE</span>
+              <h2>Related Products</h2>
+            </div>
+
+            <Link to="/shop">
+              View All <ArrowLeft size={17} />
+            </Link>
           </div>
 
-          <Link to="/shop">
-            View All <ArrowLeft size={17} />
-          </Link>
-        </div>
+          <div className="related-products-grid">
+            {relatedProducts.map((item) => (
+              <Link
+                to={`/product/${item.id}`}
+                className="related-product-card"
+                key={item.id}
+              >
+                <div className="related-product-image">
 
-        <div className="related-products-grid">
-          {relatedProducts.map((item) => (
-            <Link
-              to={`/product/${item.id}`}
-              className="related-product-card"
-              key={item.id}
-            >
-              <div className="related-product-image">{item.emoji}</div>
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                    />
+                  ) : (
+                    <span>{item.emoji || "🍎"}</span>
+                  )}
 
-              <div className="related-product-info">
-                <span>{item.category}</span>
-                <h3>{item.name}</h3>
+                  {item.badge && (
+                    <span className="related-product-badge">
+                      {item.badge}
+                    </span>
+                  )}
 
-                <strong>${item.price.toFixed(2)}</strong>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+                </div>
+
+                <div className="related-product-info">
+                  <h3>{item.name}</h3>
+
+                  <div className="related-product-price">
+                    <strong>
+                      ${item.price.toFixed(2)}
+                    </strong>
+
+                    {item.originalPrice > item.price && (
+                      <del>
+                        ${item.originalPrice.toFixed(2)}
+                      </del>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

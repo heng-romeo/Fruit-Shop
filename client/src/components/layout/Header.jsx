@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -9,6 +10,8 @@ import {
   Store,
   Info,
   Phone,
+  BookOpen,
+  CircleHelp,
 } from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
@@ -36,6 +39,7 @@ function Header() {
       <header className="site-header">
         <div className="container">
           <div className="header-inner">
+
             {/* Logo */}
             <Link to="/" className="brand" onClick={closeMenu}>
               FRUITZ<span className="brand-dot">.</span>
@@ -45,12 +49,15 @@ function Header() {
             <nav className="header-nav">
               <Link to="/">Home</Link>
               <Link to="/shop">Shop</Link>
+              <Link to="/blog">Blog</Link>
+              <Link to="/faq">FAQ</Link>
               <Link to="/about">About</Link>
               <Link to="/contact">Contact</Link>
             </nav>
 
             {/* Header Actions */}
             <div className="header-actions">
+
               {/* Search */}
               <button
                 type="button"
@@ -69,7 +76,6 @@ function Header() {
                 onClick={closeMenu}
               >
                 <ShoppingCart size={21} />
-
                 <span className="cart-count">{cartCount}</span>
               </Link>
 
@@ -83,12 +89,14 @@ function Header() {
               >
                 {menuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
+
             </div>
           </div>
 
           {/* Mobile Navigation */}
           <div className={`mobile-nav ${menuOpen ? "open" : ""}`}>
             <nav className="mobile-nav-links">
+
               <Link to="/" onClick={closeMenu}>
                 <Home size={19} />
                 <span>Home</span>
@@ -97,6 +105,16 @@ function Header() {
               <Link to="/shop" onClick={closeMenu}>
                 <Store size={19} />
                 <span>Shop</span>
+              </Link>
+
+              <Link to="/blog" onClick={closeMenu}>
+                <BookOpen size={19} />
+                <span>Blog</span>
+              </Link>
+
+              <Link to="/faq" onClick={closeMenu}>
+                <CircleHelp size={19} />
+                <span>FAQ</span>
               </Link>
 
               <Link to="/about" onClick={closeMenu}>
@@ -113,6 +131,7 @@ function Header() {
                 <ShoppingCart size={19} />
                 <span>My Cart ({cartCount})</span>
               </Link>
+
             </nav>
           </div>
         </div>
@@ -128,7 +147,10 @@ function Header() {
       </header>
 
       {/* Search Modal */}
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchModal
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+      />
     </>
   );
 }

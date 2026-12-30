@@ -1,13 +1,59 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, X, ArrowUpRight, ShoppingBag } from "lucide-react";
+import {
+  Search,
+  X,
+  ArrowUpRight,
+  ShoppingBag,
+} from "lucide-react";
 
-import products from "../../data/products";
+import api from "../../services/api";
 import "./SearchModal.css";
 
 function SearchModal({ isOpen, onClose }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
+  // Fetch products from API
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let cancelled = false;
+
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await api.getProducts();
+
+        if (!cancelled) {
+          setProducts(data.products || []);
+        }
+      } catch (err) {
+        console.error("Search Products Error:", err);
+
+        if (!cancelled) {
+          setError("Unable to load products. Please try again.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProducts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  // Keyboard Escape
   useEffect(() => {
     if (!isOpen) return;
 
@@ -24,6 +70,7 @@ function SearchModal({ isOpen, onClose }) {
     };
   }, [isOpen, onClose]);
 
+  // Reset search when opening
   useEffect(() => {
     if (isOpen) {
       setSearchTerm("");
@@ -32,13 +79,20 @@ function SearchModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
+  // Search products by name and category
   const filteredProducts = products.filter((product) =>
-    `${product.name} ${product.category}`
+    `${product.name || ""} ${product.category || ""}`
       .toLowerCase()
-      .includes(searchTerm.trim().toLowerCase()),
+      .includes(searchTerm.trim().toLowerCase())
   );
 
-  const popularSearches = ["Apple", "Orange", "Mango", "Banana", "Grapes"];
+  const popularSearches = [
+    "Apple",
+    "Orange",
+    "Mango",
+    "Banana",
+    "Grapes",
+  ];
 
   const handleBackdropClick = (event) => {
     if (event.target === event.currentTarget) {
@@ -46,20 +100,32 @@ function SearchModal({ isOpen, onClose }) {
     }
   };
 
+  const formatPrice = (price) =>
+    `$${Number(price || 0).toFixed(2)}`;
+
   return (
-    <div className="search-modal-overlay" onClick={handleBackdropClick}>
+    <div
+      className="search-modal-overlay"
+      onClick={handleBackdropClick}
+    >
       <div
         className="search-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="search-modal-title"
       >
-        {/* Header */}
-        <div className="search-modal-header">
-          <div>
-            <span className="search-modal-label">FRUITZ STORE</span>
 
-            <h2 id="search-modal-title">Find Your Favorite Fruits</h2>
+        {/* HEADER */}
+        <div className="search-modal-header">
+
+          <div>
+            <span className="search-modal-label">
+              FRUITZ STORE
+            </span>
+
+            <h2 id="search-modal-title">
+              Find Your Favorite Fruits
+            </h2>
           </div>
 
           <button
@@ -70,17 +136,21 @@ function SearchModal({ isOpen, onClose }) {
           >
             <X size={22} />
           </button>
+
         </div>
 
-        {/* Search Input */}
+        {/* SEARCH INPUT */}
         <div className="search-input-wrapper">
+
           <Search size={21} />
 
           <input
             type="search"
             placeholder="Search fruits..."
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
+            onChange={(event) =>
+              setSearchTerm(event.target.value)
+            }
             autoFocus
             aria-label="Search products"
           />
@@ -95,14 +165,17 @@ function SearchModal({ isOpen, onClose }) {
               <X size={17} />
             </button>
           )}
+
         </div>
 
-        {/* Popular Searches */}
+        {/* POPULAR SEARCHES */}
         {!searchTerm && (
           <div className="popular-searches">
+
             <span>POPULAR SEARCHES</span>
 
             <div className="popular-search-list">
+
               {popularSearches.map((item) => (
                 <button
                   type="button"
@@ -112,65 +185,139 @@ function SearchModal({ isOpen, onClose }) {
                   {item}
                 </button>
               ))}
+
             </div>
           </div>
         )}
 
-        {/* Search Results */}
+        {/* SEARCH RESULTS */}
         <div className="search-results">
+
           {searchTerm && (
             <div className="search-results-heading">
+
               <span>Search Results</span>
 
-              <small>{filteredProducts.length} products found</small>
+              <small>
+                {loading
+                  ? "Searching..."
+                  : `${filteredProducts.length} products found`}
+              </small>
+
             </div>
           )}
 
-          {searchTerm && filteredProducts.length > 0 && (
-            <div className="search-product-list">
-              {filteredProducts.map((product) => (
-                <Link
-                  to={`/product/${product.id}`}
-                  className="search-product-item"
-                  key={product.id}
-                  onClick={onClose}
-                >
-                  <div className="search-product-emoji">{product.emoji}</div>
-
-                  <div className="search-product-info">
-                    <h3>{product.name}</h3>
-                    <span>{product.category}</span>
-                  </div>
-
-                  <div className="search-product-price">
-                    <strong>${product.price.toFixed(2)}</strong>
-
-                    <ArrowUpRight size={18} />
-                  </div>
-                </Link>
-              ))}
+          {/* LOADING */}
+          {loading && (
+            <div className="search-empty">
+              <Search size={30} />
+              <p>Loading products...</p>
             </div>
           )}
 
-          {searchTerm && filteredProducts.length === 0 && (
+          {/* ERROR */}
+          {!loading && error && (
             <div className="search-empty">
               <ShoppingBag size={34} />
-
-              <h3>No products found</h3>
-
-              <p>Try searching with another fruit name.</p>
+              <h3>Something went wrong</h3>
+              <p>{error}</p>
             </div>
           )}
+
+          {/* PRODUCT RESULTS */}
+          {!loading &&
+            !error &&
+            searchTerm &&
+            filteredProducts.length > 0 && (
+
+              <div className="search-product-list">
+
+                {filteredProducts.map((product) => (
+                  <Link
+                    to={`/product/${product.id}`}
+                    className="search-product-item"
+                    key={product.id}
+                    onClick={onClose}
+                  >
+
+                    {/* REAL PRODUCT IMAGE */}
+                    <div className="search-product-image">
+
+                      {product.image_url ? (
+                        <img
+                          src={product.image_url}
+                          alt={product.name}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="search-image-placeholder">
+                          <ShoppingBag size={22} />
+                        </div>
+                      )}
+
+                    </div>
+
+                    {/* PRODUCT INFORMATION */}
+                    <div className="search-product-info">
+
+                      <h3>{product.name}</h3>
+
+                      <span>{product.category}</span>
+
+                    </div>
+
+                    {/* PRICE */}
+                    <div className="search-product-price">
+
+                      <strong>
+                        {formatPrice(product.price)}
+                      </strong>
+
+                      <ArrowUpRight size={18} />
+
+                    </div>
+
+                  </Link>
+                ))}
+
+              </div>
+            )}
+
+          {/* EMPTY RESULTS */}
+          {!loading &&
+            !error &&
+            searchTerm &&
+            filteredProducts.length === 0 && (
+
+              <div className="search-empty">
+
+                <ShoppingBag size={34} />
+
+                <h3>No products found</h3>
+
+                <p>
+                  Try searching with another fruit name.
+                </p>
+
+              </div>
+            )}
+
         </div>
 
-        {/* Footer */}
+        {/* FOOTER */}
         <div className="search-modal-footer">
+
           <span>Fresh fruits, healthy life.</span>
 
-          <button type="button" onClick={onClose}>
+          <button
+            type="button"
+            onClick={onClose}
+          >
             Close
           </button>
+
         </div>
+
       </div>
     </div>
   );

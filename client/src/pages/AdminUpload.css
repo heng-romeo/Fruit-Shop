@@ -1,0 +1,127 @@
+
+.admin-upload-page {
+  min-height: 100vh;
+  padding: 140px 20px 80px;
+  background: #f7faf4;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.admin-upload-card {
+  width: 100%;
+  max-width: 550px;
+  padding: 35px;
+  background: #fff;
+  border: 1px solid #e7eee2;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(30, 60, 30, 0.06);
+}
+
+.admin-upload-card h1 {
+  margin-bottom: 10px;
+  color: #173d25;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.admin-upload-card > p {
+  color: #89968a;
+  font-size: 14px;
+}
+
+.upload-area {
+  min-height: 280px;
+  margin-top: 25px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #f5f9f1;
+  border: 2px dashed #a8c89c;
+  border-radius: 15px;
+  color: #398b2b;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.upload-area span {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.upload-area small {
+  color: #89968a;
+  font-size: 12px;
+}
+
+.upload-area img {
+  width: 100%;
+  height: 250px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.remove-image {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+  padding: 9px 14px;
+  color: #d94a4a;
+  background: #fff1f1;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.upload-submit {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  background: #278b20;
+  border: none;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.upload-submit:hover {
+  background: #1d7019;
+}
+
+.upload-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-message {
+  margin-top: 18px;
+  color: #398b2b;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .admin-upload-page {
+    padding: 110px 15px 50px;
+  }
+
+  .admin-upload-card {
+    padding: 22px;
+  }
+
+  .admin-upload-card h1 {
+    font-size: 23px;
+  }
+}

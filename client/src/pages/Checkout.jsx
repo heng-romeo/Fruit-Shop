@@ -468,11 +468,13 @@ function Checkout() {
                 <div className="checkout-summary-products">
                   {cartItems.map((item) => (
                     <div className="checkout-summary-product" key={item.id}>
+
                       <div className="checkout-summary-image">
-                        {item.image ? (
-                          <img src={item.image} alt={item.name} />
-                        ) : (
-                          <span>{item.emoji}</span>
+                        {(item.image || item.image_url || item.imageUrl) && (
+                          <img
+                            src={item.image || item.image_url || item.imageUrl}
+                            alt={item.name}
+                          />
                         )}
 
                         <span className="checkout-product-quantity">

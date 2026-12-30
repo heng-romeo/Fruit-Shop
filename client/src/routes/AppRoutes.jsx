@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import Home from "../pages/Home";
@@ -7,6 +8,9 @@ import Cart from "../pages/Cart";
 import Checkout from "../pages/Checkout";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
+import Blog from "../pages/Blog";
+import FAQ from "../pages/FAQ";
+import AdminUpload from "../pages/AdminUpload";
 
 function AppRoutes() {
   return (
@@ -18,6 +22,11 @@ function AppRoutes() {
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/faq" element={<FAQ />} />
+
+      {/* Admin Upload */}
+      <Route path="/admin/upload" element={<AdminUpload />} />
     </Routes>
   );
 }
