@@ -1,0 +1,115 @@
+
+/* =================================
+   FRUITZ ADMIN DESIGN SYSTEM
+================================= */
+
+:root {
+  /* Brand Colors */
+  --admin-primary: #16a34a;
+  --admin-primary-dark: #15803d;
+  --admin-primary-light: #dcfce7;
+  --admin-sidebar: #064e32;
+  --admin-sidebar-dark: #043d27;
+
+  /* Background */
+  --admin-bg: #f8faf9;
+  --admin-surface: #ffffff;
+
+  /* Text */
+  --admin-text: #173b29;
+  --admin-text-secondary: #64748b;
+  --admin-text-muted: #94a3b8;
+
+  /* Border */
+  --admin-border: #e5e7eb;
+
+  /* Status */
+  --admin-success: #16a34a;
+  --admin-danger: #ef4444;
+  --admin-warning: #f59e0b;
+
+  /* Radius */
+  --admin-radius-sm: 8px;
+  --admin-radius-md: 12px;
+  --admin-radius-lg: 16px;
+  --admin-radius-xl: 20px;
+
+  /* Shadow */
+  --admin-shadow-sm:
+    0 2px 8px rgba(15, 23, 42, 0.04);
+
+  --admin-shadow-md:
+    0 8px 24px rgba(15, 23, 42, 0.06);
+
+  --admin-shadow-lg:
+    0 16px 40px rgba(15, 23, 42, 0.08);
+
+  /* Transitions */
+  --admin-transition: 0.25s ease;
+}
+
+/* Admin Base */
+.admin-layout {
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  min-height: 100vh;
+  font-family: "Outfit", sans-serif;
+}
+
+/* Common Cards */
+.admin-card {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+  box-shadow: var(--admin-shadow-sm);
+}
+
+/* Common Buttons */
+.admin-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--admin-radius-md);
+  background: var(--admin-primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--admin-transition);
+}
+
+.admin-btn-primary:hover {
+  background: var(--admin-primary-dark);
+  transform: translateY(-2px);
+}
+
+/* Status Badges */
+.admin-badge-active {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.admin-badge-inactive {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+/* Inputs */
+.admin-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  background: #fff;
+  color: var(--admin-text);
+  outline: none;
+  transition: var(--admin-transition);
+}
+
+.admin-input:focus {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}

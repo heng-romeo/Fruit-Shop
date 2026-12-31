@@ -3,24 +3,29 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 
-// GET ALL CATEGORIES
+// GET ALL ACTIVE CATEGORIES
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT
-        id,
-        name,
-        slug,
-        description,
-        image_url,
-        is_active,
-        created_at
-      FROM categories
-      WHERE is_active = TRUE
-      ORDER BY id ASC
+        c.id,
+        c.name,
+        c.slug,
+        c.description,
+        c.image_url,
+        c.is_active,
+        c.created_at,
+        COUNT(p.id)::INTEGER AS product_count
+      FROM categories c
+      LEFT JOIN products p
+        ON p.category_id = c.id
+        AND p.is_active = TRUE
+      WHERE c.is_active = TRUE
+      GROUP BY c.id
+      ORDER BY c.id ASC
     `);
 
-    res.json({
+    res.status(200).json({
       success: true,
       count: result.rows.length,
       categories: result.rows,
@@ -43,16 +48,21 @@ router.get("/:slug", async (req, res) => {
     const result = await pool.query(
       `
         SELECT
-          id,
-          name,
-          slug,
-          description,
-          image_url,
-          is_active,
-          created_at
-        FROM categories
-        WHERE slug = $1
-          AND is_active = TRUE
+          c.id,
+          c.name,
+          c.slug,
+          c.description,
+          c.image_url,
+          c.is_active,
+          c.created_at,
+          COUNT(p.id)::INTEGER AS product_count
+        FROM categories c
+        LEFT JOIN products p
+          ON p.category_id = c.id
+          AND p.is_active = TRUE
+        WHERE c.slug = $1
+          AND c.is_active = TRUE
+        GROUP BY c.id
         LIMIT 1
       `,
       [slug]
@@ -65,7 +75,7 @@ router.get("/:slug", async (req, res) => {
       });
     }
 
-    res.json({
+    res.status(200).json({
       success: true,
       category: result.rows[0],
     });

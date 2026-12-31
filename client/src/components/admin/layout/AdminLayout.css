@@ -1,0 +1,50 @@
+
+/* FRUITZ ADMIN MAIN LAYOUT */
+
+.admin-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  align-items: stretch;
+  background: #f7f9f6;
+}
+
+/* MAIN AREA */
+
+.admin-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* HEADER */
+
+.admin-main > .admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+/* DASHBOARD CONTENT */
+
+.admin-content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 28px;
+  box-sizing: border-box;
+  background: #f7f9f6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .admin-content {
+    padding: 18px;
+  }
+}

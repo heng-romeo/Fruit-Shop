@@ -1,6 +1,7 @@
 
 import { Routes, Route } from "react-router-dom";
 
+// Customer Pages
 import Home from "../pages/Home";
 import Shop from "../pages/Shop";
 import ProductDetails from "../pages/ProductDetails";
@@ -13,9 +14,17 @@ import BlogDetails from "../pages/BlogDetails";
 import FAQ from "../pages/FAQ";
 import AdminUpload from "../pages/AdminUpload";
 
+// Admin Layout
+import AdminLayout from "../components/admin/layout/AdminLayout";
+
+// Admin Pages
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminProducts from "../components/admin/products/AdminProducts";
+
 function AppRoutes() {
   return (
     <Routes>
+      {/* Customer Website */}
       <Route path="/" element={<Home />} />
       <Route path="/shop" element={<Shop />} />
       <Route path="/product/:id" element={<ProductDetails />} />
@@ -29,6 +38,12 @@ function AppRoutes() {
 
       {/* Admin Upload */}
       <Route path="/admin/upload" element={<AdminUpload />} />
+
+      {/* Admin Panel */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="products" element={<AdminProducts />} />
+      </Route>
     </Routes>
   );
 }

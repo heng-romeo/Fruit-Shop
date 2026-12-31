@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -37,10 +38,12 @@ function Shop() {
   const [favorites, setFavorites] = useState([]);
   const [addedProducts, setAddedProducts] = useState([]);
 
+  // Sync category with URL
   useEffect(() => {
     setCategory(searchParams.get("category") || "all");
   }, [searchParams]);
 
+  // Fetch Products
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -57,6 +60,12 @@ function Shop() {
           stock: Number(product.stock || 0),
         }));
 
+        console.log("API Products:", items.length);
+        console.log(
+          "Product Names:",
+          items.map((product) => product.name)
+        );
+
         setProducts(items);
       } catch (err) {
         console.error("Fetch Products Error:", err);
@@ -69,6 +78,7 @@ function Shop() {
     fetchProducts();
   }, []);
 
+  // Product Categories
   const productCategories = [
     ...new Set(
       products
@@ -92,6 +102,7 @@ function Shop() {
       : []),
   ];
 
+  // Filter Products
   const filteredProducts = products.filter((product) => {
     const searchTerm = search.toLowerCase().trim();
 
@@ -107,6 +118,15 @@ function Shop() {
     return matchSearch && matchCategory;
   });
 
+  // Debug after filtering is complete
+  console.log("Total Products:", products.length);
+  console.log("Filtered Products:", filteredProducts.length);
+  console.log(
+    "Filtered Names:",
+    filteredProducts.map((product) => product.name)
+  );
+
+  // Change Category
   const handleCategoryChange = (item) => {
     if (item === "All") {
       setCategory("all");
@@ -119,9 +139,11 @@ function Shop() {
     setSearchParams({ category: slug });
   };
 
+  // Format Price
   const formatPrice = (price) =>
     `$${Number(price || 0).toFixed(2)}`;
 
+  // Product Quantity
   const getQuantity = (product) =>
     quantities[product.id] || 1;
 
@@ -145,6 +167,7 @@ function Shop() {
     }));
   };
 
+  // Favorites
   const toggleFavorite = (productId) => {
     setFavorites((current) =>
       current.includes(productId)
@@ -153,6 +176,7 @@ function Shop() {
     );
   };
 
+  // Add To Cart
   const handleAddToCart = (product) => {
     if (product.stock <= 0) return;
 

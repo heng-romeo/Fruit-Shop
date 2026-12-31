@@ -1,0 +1,337 @@
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  width: 250px;
+  min-width: 250px;
+  height: 100vh;
+  flex: 0 0 250px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 22px 14px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #064b27, #003e20);
+  color: #fff;
+  transition: width 0.3s ease, min-width 0.3s ease, flex-basis 0.3s ease;
+}
+
+.admin-sidebar.collapsed {
+  width: 76px;
+  min-width: 76px;
+  flex-basis: 76px;
+  padding: 22px 10px;
+}
+
+/* Brand */
+.admin-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 60px;
+  margin-bottom: 32px;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-brand-icon {
+  width: 36px;
+  height: 36px;
+  color: #8ce64d;
+  flex-shrink: 0;
+}
+
+.admin-brand-text h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.admin-brand-text span {
+  font-size: 13px;
+  color: #d2e5d7;
+}
+
+/* Toggle button */
+.admin-sidebar-toggle {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 9px;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin-sidebar-toggle:hover {
+  background: rgba(255,255,255,.23);
+}
+
+.admin-sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Navigation */
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+}
+
+.admin-nav-link {
+  width: 100%;
+  min-height: 50px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  color: #e5f2e8;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+
+.admin-nav-link:hover {
+  background: rgba(255,255,255,.12);
+}
+
+.admin-nav-link.active {
+  background: #32b91b;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+
+.admin-nav-icon {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  flex-shrink: 0;
+  stroke-width: 1.9;
+}
+
+/* Collapsed state */
+.admin-sidebar.collapsed .admin-sidebar-top {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.admin-sidebar.collapsed .admin-brand {
+  justify-content: center;
+}
+
+.admin-sidebar.collapsed .admin-nav-link {
+  justify-content: center;
+  padding: 0;
+}
+
+.admin-sidebar.collapsed .admin-nav-link span,
+.admin-sidebar.collapsed .admin-brand-text,
+.admin-sidebar.collapsed .admin-sidebar-footer {
+  display: none;
+}
+
+/* Footer */
+.admin-sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  padding: 20px 10px 0;
+  color: #d2e5d7;
+  font-size: 12px;
+}
+
+.admin-status-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #65e64c;
+}
+
+/* Tooltip when sidebar is collapsed */
+
+.admin-sidebar.collapsed .admin-nav-link {
+  position: relative;
+}
+
+.admin-sidebar.collapsed .admin-nav-link:hover::after {
+  content: attr(title);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9999;
+
+  padding: 9px 14px;
+  border-radius: 7px;
+
+  background: #26352b;
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+/* Show tooltip only on collapsed sidebar */
+.admin-sidebar:not(.collapsed) .admin-nav-link::after {
+  display: none;
+}
+
+.admin-sidebar.collapsed .admin-nav-link {
+  position: relative;
+}
+
+.admin-sidebar.collapsed .admin-nav-link::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+
+  background: #173d27;
+  color: #ffffff;
+  padding: 9px 15px;
+  border-radius: 7px;
+
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 9999;
+
+  transition: opacity 0.2s ease;
+}
+
+.admin-sidebar.collapsed .admin-nav-link:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+.admin-sidebar.collapsed {
+  overflow: visible;
+}
+
+.admin-sidebar.collapsed .admin-nav {
+  overflow: visible;
+}
+
+.admin-sidebar.collapsed .admin-nav-link {
+  position: relative;
+  overflow: visible;
+  z-index: 1;
+}
+
+.admin-sidebar.collapsed .admin-nav-link:hover {
+  z-index: 1000;
+}
+
+.admin-sidebar.collapsed .admin-nav-link::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+
+  padding: 9px 15px;
+  background: #173d27;
+  color: #fff;
+  border-radius: 7px;
+
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.admin-sidebar.collapsed .admin-nav-link:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+/* Fix sidebar tooltip stacking */
+.admin-sidebar {
+  position: sticky;
+  z-index: 200;
+  isolation: isolate;
+}
+
+.admin-sidebar.collapsed {
+  overflow: visible;
+}
+
+.admin-sidebar.collapsed .admin-nav {
+  overflow: visible;
+}
+
+.admin-sidebar.collapsed .admin-nav-link {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-sidebar.collapsed .admin-nav-link:hover {
+  z-index: 300;
+}
+
+/* Tooltip */
+.admin-sidebar.collapsed .admin-nav-link::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+
+  padding: 9px 14px;
+  border-radius: 8px;
+
+  background: #173d27;
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  z-index: 9999;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.admin-sidebar.collapsed .admin-nav-link:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
