@@ -9,6 +9,7 @@ import Checkout from "../pages/Checkout";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
 import Blog from "../pages/Blog";
+import BlogDetails from "../pages/BlogDetails";
 import FAQ from "../pages/FAQ";
 import AdminUpload from "../pages/AdminUpload";
 
@@ -23,6 +24,7 @@ function AppRoutes() {
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:id" element={<BlogDetails />} />
       <Route path="/faq" element={<FAQ />} />
 
       {/* Admin Upload */}

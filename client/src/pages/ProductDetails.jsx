@@ -16,7 +16,7 @@ import {
 import { useCart } from "../context/CartContext";
 import "./ProductDetails.css";
 
-const API_URL = "http://localhost:5000/api/products";
+const API_URL = "http://localhost:5001/api/products";
 
 function normalizeProduct(item) {
   return {

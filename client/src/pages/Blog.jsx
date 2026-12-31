@@ -138,14 +138,10 @@ function Blog() {
                 <h3>{post.title}</h3>
                 <p>{post.description}</p>
 
-                <button
-                  className="blog-read-btn"
-                  onClick={() =>
-                    window.alert("Blog article details coming soon!")
-                  }
-                >
-                  Read More <ArrowRight size={17} />
-                </button>
+              <Link to={`/blog/${post.id}`} className="blog-read-btn">
+                Read More <ArrowRight size={17} />
+              </Link>
+
               </div>
             </article>
           ))}
