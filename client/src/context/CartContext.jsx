@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState } from "react";
 
 const CartContext = createContext(null);
@@ -8,16 +9,21 @@ export function CartProvider({ children }) {
   // Add product to cart
   const addToCart = (product, quantity = 1) => {
     setCartItems((currentItems) => {
-      const existingItem = currentItems.find((item) => item.id === product.id);
+      const existingItem = currentItems.find(
+        (item) => item.id === product.id
+      );
 
       if (existingItem) {
         return currentItems.map((item) =>
           item.id === product.id
             ? {
                 ...item,
-                quantity: Math.min(item.quantity + quantity, product.stock),
+                quantity: Math.min(
+                  item.quantity + quantity,
+                  product.stock
+                ),
               }
-            : item,
+            : item
         );
       }
 
@@ -34,7 +40,7 @@ export function CartProvider({ children }) {
   // Remove product
   const removeFromCart = (productId) => {
     setCartItems((currentItems) =>
-      currentItems.filter((item) => item.id !== productId),
+      currentItems.filter((item) => item.id !== productId)
     );
   };
 
@@ -45,20 +51,31 @@ export function CartProvider({ children }) {
         item.id === productId
           ? {
               ...item,
-              quantity: Math.max(1, Math.min(quantity, item.stock)),
+              quantity: Math.max(
+                1,
+                Math.min(quantity, item.stock)
+              ),
             }
-          : item,
-      ),
+          : item
+      )
     );
   };
 
+  // Clear Cart after successful order
+  const clearCart = () => {
+    setCartItems([]);
+  };
+
   // Cart item count
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
 
   // Cart total price
   const cartTotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
-    0,
+    0
   );
 
   return (
@@ -68,6 +85,7 @@ export function CartProvider({ children }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        clearCart,
         cartCount,
         cartTotal,
       }}

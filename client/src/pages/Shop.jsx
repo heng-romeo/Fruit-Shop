@@ -26,10 +26,19 @@ function Shop() {
   const { addToCart } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // =========================
+  // STATE
+  // =========================
+
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+
   const [loading, setLoading] = useState(true);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+
   const [category, setCategory] = useState(
     searchParams.get("category") || "all"
   );
@@ -38,12 +47,18 @@ function Shop() {
   const [favorites, setFavorites] = useState([]);
   const [addedProducts, setAddedProducts] = useState([]);
 
-  // Sync category with URL
+  // =========================
+  // SYNC CATEGORY WITH URL
+  // =========================
+
   useEffect(() => {
     setCategory(searchParams.get("category") || "all");
   }, [searchParams]);
 
-  // Fetch Products
+  // =========================
+  // FETCH PRODUCTS
+  // =========================
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -55,6 +70,11 @@ function Shop() {
         const items = (data.products || []).map((product) => ({
           ...product,
           id: Number(product.id),
+          category_id:
+            product.category_id !== null &&
+            product.category_id !== undefined
+              ? Number(product.category_id)
+              : null,
           price: Number(product.price || 0),
           original_price: Number(product.original_price || 0),
           stock: Number(product.stock || 0),
@@ -78,72 +98,116 @@ function Shop() {
     fetchProducts();
   }, []);
 
-  // Product Categories
-  const productCategories = [
-    ...new Set(
-      products
-        .map((product) => product.category)
-        .filter(Boolean)
-    ),
-  ];
+  // =========================
+  // FETCH ACTIVE CATEGORIES
+  // =========================
 
-  const selectedProduct = products.find(
-    (product) => toSlug(product.name) === category
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setCategoriesLoading(true);
+
+        const data = await api.getCategories();
+
+        const items = (data.categories || []).map((item) => ({
+          ...item,
+          id: Number(item.id),
+        }));
+
+        setCategories(items);
+
+        console.log("API Categories:", items.length);
+        console.log(
+          "Category Names:",
+          items.map((item) => item.name)
+        );
+      } catch (err) {
+        console.error("Fetch Categories Error:", err);
+      } finally {
+        setCategoriesLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  // =========================
+  // DYNAMIC CATEGORIES
+  // =========================
+
+  const selectedCategory = categories.find(
+    (item) => item.slug === category
   );
 
-  const categories = [
-    "All",
-    ...productCategories,
-    ...(selectedProduct &&
-    !productCategories.some(
-      (item) => toSlug(item) === category
-    )
-      ? [selectedProduct.name]
-      : []),
+  const categoryOptions = [
+    {
+      id: "all",
+      name: "All",
+      slug: "all",
+    },
+    ...categories,
   ];
 
-  // Filter Products
+  // =========================
+  // FILTER PRODUCTS
+  // =========================
+
   const filteredProducts = products.filter((product) => {
     const searchTerm = search.toLowerCase().trim();
 
     const matchSearch =
       product.name?.toLowerCase().includes(searchTerm) ||
-      product.category?.toLowerCase().includes(searchTerm);
+      product.category?.toLowerCase().includes(searchTerm) ||
+      product.category_name?.toLowerCase().includes(searchTerm);
 
     const matchCategory =
       category === "all" ||
-      toSlug(product.category) === category ||
-      toSlug(product.name) === category;
+      (
+        selectedCategory &&
+        (
+          product.category_id === selectedCategory.id ||
+          product.category_slug === selectedCategory.slug ||
+          toSlug(
+            product.category_name || product.category
+          ) === selectedCategory.slug
+        )
+      );
 
     return matchSearch && matchCategory;
   });
 
-  // Debug after filtering is complete
+  // Debug
   console.log("Total Products:", products.length);
+  console.log("Total Categories:", categories.length);
   console.log("Filtered Products:", filteredProducts.length);
-  console.log(
-    "Filtered Names:",
-    filteredProducts.map((product) => product.name)
-  );
 
-  // Change Category
+  // =========================
+  // CHANGE CATEGORY
+  // =========================
+
   const handleCategoryChange = (item) => {
-    if (item === "All") {
-      setCategory("all");
-      setSearchParams({});
-      return;
-    }
+    const slug = item.slug;
 
-    const slug = toSlug(item);
     setCategory(slug);
-    setSearchParams({ category: slug });
+
+    if (slug === "all") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ category: slug });
+    }
   };
 
-  // Format Price
+  // =========================
+  // FORMAT PRICE
+  // =========================
+
   const formatPrice = (price) =>
     `$${Number(price || 0).toFixed(2)}`;
 
-  // Product Quantity
+  // =========================
+  // PRODUCT QUANTITY
+  // =========================
+
   const getQuantity = (product) =>
     quantities[product.id] || 1;
 
@@ -167,7 +231,10 @@ function Shop() {
     }));
   };
 
-  // Favorites
+  // =========================
+  // FAVORITES
+  // =========================
+
   const toggleFavorite = (productId) => {
     setFavorites((current) =>
       current.includes(productId)
@@ -176,7 +243,10 @@ function Shop() {
     );
   };
 
-  // Add To Cart
+  // =========================
+  // ADD TO CART
+  // =========================
+
   const handleAddToCart = (product) => {
     if (product.stock <= 0) return;
 
@@ -193,6 +263,10 @@ function Shop() {
       );
     }, 1500);
   };
+
+  // =========================
+  // RENDER
+  // =========================
 
   return (
     <main className="shop-page">
@@ -256,10 +330,7 @@ function Shop() {
               {category === "all"
                 ? "Shop Fresh Fruits"
                 : `Shop ${
-                    selectedProduct?.name ||
-                    productCategories.find(
-                      (item) => toSlug(item) === category
-                    ) ||
+                    selectedCategory?.name ||
                     category.replace(/-/g, " ")
                   }`}
             </h2>
@@ -290,25 +361,28 @@ function Shop() {
 
           </div>
 
-          {/* CATEGORY FILTER */}
+          {/* DYNAMIC CATEGORY FILTER */}
           <div className="shop-categories">
-            {categories.map((item) => {
-              const itemSlug =
-                item === "All" ? "all" : toSlug(item);
 
-              return (
+            {categoriesLoading ? (
+              <p className="products-message">
+                Loading categories...
+              </p>
+            ) : (
+              categoryOptions.map((item) => (
                 <button
-                  key={item}
+                  key={item.id}
                   type="button"
                   className={`shop-category ${
-                    category === itemSlug ? "active" : ""
+                    category === item.slug ? "active" : ""
                   }`}
                   onClick={() => handleCategoryChange(item)}
                 >
-                  {item}
+                  {item.name}
                 </button>
-              );
-            })}
+              ))
+            )}
+
           </div>
 
           {/* PRODUCT GRID */}
@@ -404,7 +478,8 @@ function Shop() {
                     <div className="product-info">
 
                       <span className="product-category">
-                        {product.category}
+                        {product.category_name ||
+                          product.category}
                       </span>
 
                       <Link

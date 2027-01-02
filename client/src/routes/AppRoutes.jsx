@@ -20,6 +20,10 @@ import AdminLayout from "../components/admin/layout/AdminLayout";
 // Admin Pages
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminProducts from "../components/admin/products/AdminProducts";
+import AdminCategories from "../components/admin/categories/AdminCategories";
+import AdminOrders from "../components/admin/orders/AdminOrders";
+
+
 
 function AppRoutes() {
   return (
@@ -38,11 +42,14 @@ function AppRoutes() {
 
       {/* Admin Upload */}
       <Route path="/admin/upload" element={<AdminUpload />} />
+      
 
       {/* Admin Panel */}
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminDashboard />} />
         <Route path="products" element={<AdminProducts />} />
+        <Route path="categories" element={<AdminCategories />} />
+        <Route path="orders" element={<AdminOrders />} />
       </Route>
     </Routes>
   );

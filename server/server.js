@@ -9,8 +9,14 @@ const pool = require("./config/db");
 const uploadRoutes = require("./routes/uploadRoutes");
 const productRoutes = require("./routes/productRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 
 const app = express();
+const {
+  verifyEmailConnection,
+} = require("./services/emailService");
+
+verifyEmailConnection();
 
 // Middleware
 app.use(cors());
@@ -20,6 +26,11 @@ app.use(express.json());
 app.use("/api/upload", uploadRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/orders", orderRoutes);
+
+
+
+
 
 // Home Route
 app.get("/", (req, res) => {

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -11,8 +12,13 @@ import {
   ShoppingBag,
   CheckCircle,
   Truck,
+  AlertCircle,
+  Copy,
+  Check,
 } from "lucide-react";
+
 import { useCart } from "../context/CartContext";
+import api from "../services/api";
 import "./Checkout.css";
 
 const provinces = [
@@ -52,7 +58,7 @@ const getDeliveryMethod = (city) => {
 };
 
 function Checkout() {
-  const { cartItems, cartTotal } = useCart();
+  const { cartItems, cartTotal, clearCart } = useCart();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -65,82 +71,209 @@ function Checkout() {
     paymentMethod: "Cash on Delivery",
   });
 
-  const [orderPlaced, setOrderPlaced] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  // Delivery fee is a placeholder until courier rates are configured.
+const handleCopyOrderNumber = async () => {
+  try {
+    await navigator.clipboard.writeText(orderPlaced.order_number);
+    setCopied(true);
+
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  } catch (error) {
+    console.error("Copy Order Number Error:", error);
+  }
+};
+
+  // Delivery fee is currently zero
   const deliveryFee = 0;
   const grandTotal = cartTotal + deliveryFee;
 
-  const formatPrice = (price) => `$${Number(price).toFixed(2)}`;
+  const formatPrice = (price) =>
+    `$${Number(price || 0).toFixed(2)}`;
 
   const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
-    0,
+    0
   );
 
+  // Handle form changes
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
       [name]: value,
-      ...(name === "city" ? { deliveryMethod: getDeliveryMethod(value) } : {}),
+      ...(name === "city"
+        ? { deliveryMethod: getDeliveryMethod(value) }
+        : {}),
     }));
+
+    if (error) {
+      setError("");
+    }
   };
 
-  const handleSubmit = (event) => {
+  // Submit order to backend
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (cartItems.length === 0 || !formData.deliveryMethod) {
+    if (loading) return;
+
+    if (cartItems.length === 0) {
+      setError("Your cart is empty.");
       return;
     }
 
-    // Demo only: order is not saved to a database.
-    setOrderPlaced(true);
+    if (!formData.deliveryMethod) {
+      setError("Please select a delivery service.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const orderData = {
+        customer_name: formData.fullName.trim(),
+        customer_phone: formData.phone.trim(),
+        customer_email: formData.email.trim(),
+        province: formData.city,
+        delivery_address: formData.address.trim(),
+        delivery_notes: formData.notes.trim(),
+        delivery_method: formData.deliveryMethod,
+        payment_method: formData.paymentMethod,
+
+        // Only send product ID and quantity.
+        // Backend calculates prices using PostgreSQL.
+        items: cartItems.map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+        })),
+      };
+
+      const response = await api.createOrder(orderData);
+
+      if (!response.success || !response.order) {
+        throw new Error("Unable to confirm your order.");
+      }
+
+      // Save order confirmation before clearing cart
+      setOrderPlaced(response.order);
+
+      // Clear cart only after successful database save
+      clearCart();
+
+    } catch (err) {
+      console.error("Checkout Error:", err);
+
+      setError(
+        err.message || "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
+  // Order success page
+  // Keep this before the empty-cart check because successful orders clear the cart.
+if (orderPlaced) {
+  return (
+    <section className="checkout-page">
+      <div className="checkout-container">
+        <div className="checkout-success">
+
+          <div className="checkout-success-icon">
+            <CheckCircle size={55} />
+          </div>
+
+          <span className="checkout-eyebrow">
+            FRUITZ ORDER
+          </span>
+
+          <h1>Thank You!</h1>
+
+          <p>
+            Your order has been placed successfully.
+            We have received your order information.
+          </p>
+
+          <div className="success-order-details">
+
+            <div className="success-order-row success-order-number">
+              <span>Order Number</span>
+
+              <div className="success-order-value">
+                <strong>{orderPlaced.order_number}</strong>
+
+                <button
+                  type="button"
+                  className="success-copy-btn"
+                  onClick={handleCopyOrderNumber}
+                  title="Copy order number"
+                >
+                  {copied ? (
+                    <Check size={17} />
+                  ) : (
+                    <Copy size={17} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="success-order-row">
+              <span>Order Total</span>
+
+              <strong>
+                {formatPrice(orderPlaced.total)}
+              </strong>
+            </div>
+
+            <div className="success-order-row">
+              <span>Order Status</span>
+
+              <strong
+                className={`success-status ${
+                  orderPlaced.status?.toLowerCase()
+                }`}
+              >
+                {orderPlaced.status}
+              </strong>
+            </div>
+
+          </div>
+
+          <Link to="/shop" className="checkout-back-shop">
+            Continue Shopping
+            <ArrowRight size={18} />
+          </Link>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
+  // Empty cart page
   if (cartItems.length === 0) {
     return (
       <section className="checkout-page">
         <div className="checkout-container">
           <div className="checkout-empty">
             <ShoppingBag size={55} />
+
             <h1>Your Cart is Empty</h1>
-            <p>Add some fresh fruits before proceeding to checkout.</p>
-            <Link to="/shop" className="checkout-back-shop">
-              Start Shopping
-              <ArrowRight size={18} />
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (orderPlaced) {
-    return (
-      <section className="checkout-page">
-        <div className="checkout-container">
-          <div className="checkout-success">
-            <div className="checkout-success-icon">
-              <CheckCircle size={55} />
-            </div>
-
-            <span className="checkout-eyebrow">FRUITZ ORDER</span>
-            <h1>Thank You!</h1>
 
             <p>
-              Your checkout information has been submitted successfully. This is
-              a demo confirmation. Your order has not been saved to a database.
+              Add some fresh fruits before proceeding to checkout.
             </p>
 
-            <div className="success-order-total">
-              <span>Order Total</span>
-              <strong>{formatPrice(grandTotal)}</strong>
-            </div>
-
             <Link to="/shop" className="checkout-back-shop">
-              Continue Shopping
+              Start Shopping
               <ArrowRight size={18} />
             </Link>
           </div>
@@ -152,10 +285,17 @@ function Checkout() {
   return (
     <section className="checkout-page">
       <div className="checkout-container">
+
         <div className="checkout-heading">
-          <span className="checkout-eyebrow">ALMOST THERE</span>
+          <span className="checkout-eyebrow">
+            ALMOST THERE
+          </span>
+
           <h1>Checkout</h1>
-          <p>Complete your information to place your order.</p>
+
+          <p>
+            Complete your information to place your order.
+          </p>
         </div>
 
         <Link to="/cart" className="checkout-back-link">
@@ -165,8 +305,10 @@ function Checkout() {
 
         <form onSubmit={handleSubmit}>
           <div className="checkout-layout">
+
             {/* LEFT: CUSTOMER AND DELIVERY FORM */}
             <div className="checkout-form-column">
+
               {/* CUSTOMER INFORMATION */}
               <div className="checkout-card">
                 <div className="checkout-section-heading">
@@ -181,11 +323,15 @@ function Checkout() {
                 </div>
 
                 <div className="checkout-form-grid">
+
                   <div className="checkout-field full-width">
-                    <label htmlFor="fullName">Full Name *</label>
+                    <label htmlFor="fullName">
+                      Full Name *
+                    </label>
 
                     <div className="checkout-input-wrapper">
                       <User size={18} />
+
                       <input
                         id="fullName"
                         name="fullName"
@@ -194,15 +340,19 @@ function Checkout() {
                         value={formData.fullName}
                         onChange={handleChange}
                         required
+                        disabled={loading}
                       />
                     </div>
                   </div>
 
                   <div className="checkout-field">
-                    <label htmlFor="phone">Phone Number *</label>
+                    <label htmlFor="phone">
+                      Phone Number *
+                    </label>
 
                     <div className="checkout-input-wrapper">
                       <Phone size={18} />
+
                       <input
                         id="phone"
                         name="phone"
@@ -211,15 +361,19 @@ function Checkout() {
                         value={formData.phone}
                         onChange={handleChange}
                         required
+                        disabled={loading}
                       />
                     </div>
                   </div>
 
                   <div className="checkout-field">
-                    <label htmlFor="email">Email Address</label>
+                    <label htmlFor="email">
+                      Email Address
+                    </label>
 
                     <div className="checkout-input-wrapper">
                       <Mail size={18} />
+
                       <input
                         id="email"
                         name="email"
@@ -227,9 +381,11 @@ function Checkout() {
                         placeholder="example@email.com"
                         value={formData.email}
                         onChange={handleChange}
+                        disabled={loading}
                       />
                     </div>
                   </div>
+
                 </div>
               </div>
 
@@ -247,9 +403,12 @@ function Checkout() {
                 </div>
 
                 <div className="checkout-form-grid">
+
                   {/* PROVINCE */}
                   <div className="checkout-field full-width">
-                    <label htmlFor="city">City / Province *</label>
+                    <label htmlFor="city">
+                      City / Province *
+                    </label>
 
                     <select
                       id="city"
@@ -257,8 +416,11 @@ function Checkout() {
                       value={formData.city}
                       onChange={handleChange}
                       required
+                      disabled={loading}
                     >
-                      <option value="">Select your city / province</option>
+                      <option value="">
+                        Select your city / province
+                      </option>
 
                       {provinces.map((province) => (
                         <option key={province} value={province}>
@@ -284,7 +446,9 @@ function Checkout() {
 
                         <div className="delivery-service-info">
                           <strong>NICE Delivery</strong>
-                          <span>Local delivery in Phnom Penh</span>
+                          <span>
+                            Local delivery in Phnom Penh
+                          </span>
                         </div>
 
                         <CheckCircle
@@ -294,6 +458,7 @@ function Checkout() {
                       </div>
                     ) : (
                       <div className="delivery-service-options">
+
                         <label
                           className={`delivery-service-option ${
                             formData.deliveryMethod === "VET Express"
@@ -305,9 +470,12 @@ function Checkout() {
                             type="radio"
                             name="deliveryMethod"
                             value="VET Express"
-                            checked={formData.deliveryMethod === "VET Express"}
+                            checked={
+                              formData.deliveryMethod === "VET Express"
+                            }
                             onChange={handleChange}
                             required
+                            disabled={loading}
                           />
 
                           <Truck size={22} />
@@ -326,22 +494,28 @@ function Checkout() {
                             type="radio"
                             name="deliveryMethod"
                             value="J&T Express"
-                            checked={formData.deliveryMethod === "J&T Express"}
+                            checked={
+                              formData.deliveryMethod === "J&T Express"
+                            }
                             onChange={handleChange}
                             required
+                            disabled={loading}
                           />
 
                           <Truck size={22} />
                           <strong>J&T Express</strong>
                           <span className="delivery-radio" />
                         </label>
+
                       </div>
                     )}
                   </div>
 
                   {/* ADDRESS */}
                   <div className="checkout-field full-width">
-                    <label htmlFor="address">Full Delivery Address *</label>
+                    <label htmlFor="address">
+                      Full Delivery Address *
+                    </label>
 
                     <textarea
                       id="address"
@@ -351,12 +525,15 @@ function Checkout() {
                       value={formData.address}
                       onChange={handleChange}
                       required
+                      disabled={loading}
                     />
                   </div>
 
                   {/* NOTES */}
                   <div className="checkout-field full-width">
-                    <label htmlFor="notes">Delivery Notes (Optional)</label>
+                    <label htmlFor="notes">
+                      Delivery Notes (Optional)
+                    </label>
 
                     <textarea
                       id="notes"
@@ -365,8 +542,10 @@ function Checkout() {
                       placeholder="Any special delivery instructions?"
                       value={formData.notes}
                       onChange={handleChange}
+                      disabled={loading}
                     />
                   </div>
+
                 </div>
               </div>
 
@@ -384,6 +563,7 @@ function Checkout() {
                 </div>
 
                 <div className="payment-options">
+
                   <label
                     className={`payment-option ${
                       formData.paymentMethod === "Cash on Delivery"
@@ -395,8 +575,11 @@ function Checkout() {
                       type="radio"
                       name="paymentMethod"
                       value="Cash on Delivery"
-                      checked={formData.paymentMethod === "Cash on Delivery"}
+                      checked={
+                        formData.paymentMethod === "Cash on Delivery"
+                      }
                       onChange={handleChange}
+                      disabled={loading}
                     />
 
                     <div className="payment-option-icon">
@@ -413,18 +596,25 @@ function Checkout() {
 
                   <label
                     className={`payment-option ${
-                      formData.paymentMethod === "ABA KHQR" ? "selected" : ""
+                      formData.paymentMethod === "ABA KHQR"
+                        ? "selected"
+                        : ""
                     }`}
                   >
                     <input
                       type="radio"
                       name="paymentMethod"
                       value="ABA KHQR"
-                      checked={formData.paymentMethod === "ABA KHQR"}
+                      checked={
+                        formData.paymentMethod === "ABA KHQR"
+                      }
                       onChange={handleChange}
+                      disabled={loading}
                     />
 
-                    <div className="payment-option-icon payment-aba">ABA</div>
+                    <div className="payment-option-icon payment-aba">
+                      ABA
+                    </div>
 
                     <div className="payment-option-info">
                       <strong>ABA KHQR</strong>
@@ -436,18 +626,25 @@ function Checkout() {
 
                   <label
                     className={`payment-option ${
-                      formData.paymentMethod === "ACLEDA KHQR" ? "selected" : ""
+                      formData.paymentMethod === "ACLEDA KHQR"
+                        ? "selected"
+                        : ""
                     }`}
                   >
                     <input
                       type="radio"
                       name="paymentMethod"
                       value="ACLEDA KHQR"
-                      checked={formData.paymentMethod === "ACLEDA KHQR"}
+                      checked={
+                        formData.paymentMethod === "ACLEDA KHQR"
+                      }
                       onChange={handleChange}
+                      disabled={loading}
                     />
 
-                    <div className="payment-option-icon payment-acleda">A</div>
+                    <div className="payment-option-icon payment-acleda">
+                      A
+                    </div>
 
                     <div className="payment-option-info">
                       <strong>ACLEDA KHQR</strong>
@@ -456,23 +653,34 @@ function Checkout() {
 
                     <span className="payment-radio" />
                   </label>
+
                 </div>
               </div>
+
             </div>
 
             {/* RIGHT: ORDER SUMMARY */}
             <aside className="checkout-summary-wrapper">
               <div className="checkout-summary">
+
                 <h2>Your Order</h2>
 
                 <div className="checkout-summary-products">
                   {cartItems.map((item) => (
-                    <div className="checkout-summary-product" key={item.id}>
-
+                    <div
+                      className="checkout-summary-product"
+                      key={item.id}
+                    >
                       <div className="checkout-summary-image">
-                        {(item.image || item.image_url || item.imageUrl) && (
+                        {(item.image ||
+                          item.image_url ||
+                          item.imageUrl) && (
                           <img
-                            src={item.image || item.image_url || item.imageUrl}
+                            src={
+                              item.image ||
+                              item.image_url ||
+                              item.imageUrl
+                            }
                             alt={item.name}
                           />
                         )}
@@ -522,23 +730,55 @@ function Checkout() {
                   <strong>{formatPrice(grandTotal)}</strong>
                 </div>
 
+                {/* ERROR MESSAGE */}
+                {error && (
+                  <div
+                    role="alert"
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: "8px",
+                      padding: "12px",
+                      marginTop: "15px",
+                      borderRadius: "8px",
+                      background: "#fee2e2",
+                      color: "#b91c1c",
+                      fontSize: "13px",
+                    }}
+                  >
+                    <AlertCircle size={18} />
+                    <span>{error}</span>
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   className="place-order-btn"
-                  disabled={!formData.deliveryMethod}
+                  disabled={!formData.deliveryMethod || loading}
                 >
-                  Place Order
-                  <ArrowRight size={19} />
+                  {loading ? (
+                    "Processing Order..."
+                  ) : (
+                    <>
+                      Place Order
+                      <ArrowRight size={19} />
+                    </>
+                  )}
                 </button>
 
                 <p className="checkout-terms">
                   By placing your order, you agree to our
-                  <Link to="/contact"> customer service terms</Link>.
+                  <Link to="/contact">
+                    {" "}customer service terms
+                  </Link>.
                 </p>
+
               </div>
             </aside>
+
           </div>
         </form>
+
       </div>
     </section>
   );
